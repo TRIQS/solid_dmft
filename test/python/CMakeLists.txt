@@ -17,6 +17,7 @@ set(basic_tests
     test_vasp_stop
     test_csc_reload_band_window
     test_verify_input_params
+    test_documentation_consistency
     )
 
   # copy input files for PCB test from documentation tutorial
