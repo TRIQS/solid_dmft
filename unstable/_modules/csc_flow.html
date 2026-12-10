@@ -139,6 +139,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../_ref/csc_flow.html">csc_flow</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../_ref/csc_flow.html#csc_flow._convert_kpoints_opt_bands"><code class="docutils literal notranslate"><span class="pre">_convert_kpoints_opt_bands()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../_ref/csc_flow.html#csc_flow._full_vasp_run"><code class="docutils literal notranslate"><span class="pre">_full_vasp_run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="../_ref/csc_flow.html#csc_flow._reload_band_window_input"><code class="docutils literal notranslate"><span class="pre">_reload_band_window_input()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../_ref/csc_flow.html#csc_flow._store_dft_eigvals"><code class="docutils literal notranslate"><span class="pre">_store_dft_eigvals()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="../_ref/csc_flow.html#csc_flow.csc_flow_control"><code class="docutils literal notranslate"><span class="pre">csc_flow_control()</span></code></a></li>
 </ul>
@@ -754,6 +755,29 @@
         <span class="n">archive</span><span class="p">[</span><span class="s1">&#39;dft_eigvals&#39;</span><span class="p">][</span><span class="s1">&#39;it_&#39;</span><span class="o">+</span><span class="nb">str</span><span class="p">(</span><span class="n">iteration</span><span class="p">)]</span> <span class="o">=</span> <span class="n">eigenvals</span></div>
 
 
+<span class="n">BAND_WINDOW_DFT_INPUT</span> <span class="o">=</span> <span class="p">(</span><span class="s1">&#39;n_orbitals&#39;</span><span class="p">,</span> <span class="s1">&#39;proj_mat&#39;</span><span class="p">,</span> <span class="s1">&#39;hopping&#39;</span><span class="p">,</span> <span class="s1">&#39;density_required&#39;</span><span class="p">,</span> <span class="s1">&#39;charge_below&#39;</span><span class="p">)</span>
+
+
+<div class="viewcode-block" id="_reload_band_window_input">
+<a class="viewcode-back" href="../_ref/csc_flow.html#csc_flow._reload_band_window_input">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_reload_band_window_input</span><span class="p">(</span><span class="n">sum_k</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Reads the dft_input fields that depend on which Kohn-Sham bands lie in</span>
+<span class="sd">    the projector energy window from sum_k.hdf_file into sum_k. The</span>
+<span class="sd">    converter rewrites them after every DFT step, and the number of bands</span>
+<span class="sd">    per k point can change between steps.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    sum_k : SumkDFT</span>
+<span class="sd">        updated in place</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">not_read</span> <span class="o">=</span> <span class="n">sum_k</span><span class="o">.</span><span class="n">read_input_from_hdf</span><span class="p">(</span><span class="n">subgrp</span><span class="o">=</span><span class="n">sum_k</span><span class="o">.</span><span class="n">dft_data</span><span class="p">,</span> <span class="n">things_to_read</span><span class="o">=</span><span class="n">BAND_WINDOW_DFT_INPUT</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">not_read</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;</span><span class="si">{</span><span class="n">not_read</span><span class="si">}</span><span class="s1"> missing in </span><span class="si">{</span><span class="n">sum_k</span><span class="o">.</span><span class="n">hdf_file</span><span class="si">}</span><span class="s1">/</span><span class="si">{</span><span class="n">sum_k</span><span class="o">.</span><span class="n">dft_data</span><span class="si">}</span><span class="s1">&#39;</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="_full_vasp_run">
 <a class="viewcode-back" href="../_ref/csc_flow.html#csc_flow._full_vasp_run">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">_full_vasp_run</span><span class="p">(</span><span class="n">general_params</span><span class="p">,</span> <span class="n">dft_params</span><span class="p">,</span> <span class="n">initial_run</span><span class="p">,</span> <span class="n">n_iter_dft</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sum_k</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -829,16 +853,11 @@
             <span class="k">break</span>
 
         <span class="c1"># Recalculates the density correction</span>
-        <span class="c1"># Reads in new projectors and hopping and updates chemical potential</span>
+        <span class="c1"># Reloads the band-window inputs (projectors, hopping, band counts, electron count) and updates chemical potential</span>
         <span class="c1"># rot_mat is not updated since it&#39;s more closely related to the local problem than DFT</span>
         <span class="c1"># New fermi weights are directly read in calc_density_correction</span>
         <span class="n">mpi</span><span class="o">.</span><span class="n">barrier</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">mpi</span><span class="o">.</span><span class="n">is_master_node</span><span class="p">():</span>
-            <span class="k">with</span> <span class="n">HDFArchive</span><span class="p">(</span><span class="n">general_params</span><span class="p">[</span><span class="s1">&#39;seedname&#39;</span><span class="p">]</span><span class="o">+</span><span class="s1">&#39;.h5&#39;</span><span class="p">,</span> <span class="s1">&#39;r&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">archive</span><span class="p">:</span>
-                <span class="n">sum_k</span><span class="o">.</span><span class="n">proj_mat</span> <span class="o">=</span> <span class="n">archive</span><span class="p">[</span><span class="s1">&#39;dft_input/proj_mat&#39;</span><span class="p">]</span>
-                <span class="n">sum_k</span><span class="o">.</span><span class="n">hopping</span> <span class="o">=</span> <span class="n">archive</span><span class="p">[</span><span class="s1">&#39;dft_input/hopping&#39;</span><span class="p">]</span>
-        <span class="n">sum_k</span><span class="o">.</span><span class="n">proj_mat</span> <span class="o">=</span> <span class="n">mpi</span><span class="o">.</span><span class="n">bcast</span><span class="p">(</span><span class="n">sum_k</span><span class="o">.</span><span class="n">proj_mat</span><span class="p">)</span>
-        <span class="n">sum_k</span><span class="o">.</span><span class="n">hopping</span> <span class="o">=</span> <span class="n">mpi</span><span class="o">.</span><span class="n">bcast</span><span class="p">(</span><span class="n">sum_k</span><span class="o">.</span><span class="n">hopping</span><span class="p">)</span>
+        <span class="n">_reload_band_window_input</span><span class="p">(</span><span class="n">sum_k</span><span class="p">)</span>
         <span class="n">sum_k</span><span class="o">.</span><span class="n">calc_mu</span><span class="p">(</span><span class="n">precision</span><span class="o">=</span><span class="n">general_params</span><span class="p">[</span><span class="s1">&#39;prec_mu&#39;</span><span class="p">])</span>
 
         <span class="c1"># Writes out GAMMA file</span>

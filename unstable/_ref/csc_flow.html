@@ -142,6 +142,7 @@
 <li class="toctree-l3 current"><a class="current reference internal" href="#">csc_flow</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#csc_flow._convert_kpoints_opt_bands"><code class="docutils literal notranslate"><span class="pre">_convert_kpoints_opt_bands()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#csc_flow._full_vasp_run"><code class="docutils literal notranslate"><span class="pre">_full_vasp_run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#csc_flow._reload_band_window_input"><code class="docutils literal notranslate"><span class="pre">_reload_band_window_input()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#csc_flow._store_dft_eigvals"><code class="docutils literal notranslate"><span class="pre">_store_dft_eigvals()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#csc_flow.csc_flow_control"><code class="docutils literal notranslate"><span class="pre">csc_flow_control()</span></code></a></li>
 </ul>
@@ -628,6 +629,23 @@ if n_iter_dft &gt; 1. The default is None.</p>
 </dd>
 <dt><strong>irred_indices</strong><span class="classifier">np.array</span></dt><dd><p>Integer indices of kpts in the irreducible Brillouin zone. Only needed
 for Wannier projectors, which are normally run with symmetries.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="csc_flow._reload_band_window_input">
+<span class="sig-prename descclassname"><span class="pre">csc_flow.</span></span><span class="sig-name descname"><span class="pre">_reload_band_window_input</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sum_k</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/csc_flow.html#_reload_band_window_input"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#csc_flow._reload_band_window_input" title="Link to this definition"></a></dt>
+<dd><p>Reads the dft_input fields that depend on which Kohn-Sham bands lie in
+the projector energy window from sum_k.hdf_file into sum_k. The
+converter rewrites them after every DFT step, and the number of bands
+per k point can change between steps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt><strong>sum_k</strong><span class="classifier">SumkDFT</span></dt><dd><p>updated in place</p>
 </dd>
 </dl>
 </dd>
