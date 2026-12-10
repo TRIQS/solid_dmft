@@ -14,6 +14,7 @@ set(basic_tests
     test_crm_dyson_solver
     test_greens_functions_mixer
     test_csc_reload_band_window
+    test_verify_input_params
     )
 
   # copy input files for PCB test from documentation tutorial
