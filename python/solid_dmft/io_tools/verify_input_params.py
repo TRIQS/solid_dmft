@@ -106,6 +106,9 @@ def _verify_input_params_solver(params: FullConfig) -> None:
                 raise ValueError(f'Solver {entry["type"]} does not support imaginary-frequency grid.')
 
     for entry in solver_params:
+        if entry['type'] == 'hubbardI' and params['general']['eta'] is None:
+            raise ValueError('Solver "hubbardI" also computes the real-frequency Green function, '
+                             'specify its broadening "general.eta".')
         if entry['type'] == 'cthyb' and entry['crm_dyson_solver'] and not entry['measure_density_matrix']:
             raise ValueError(
                 'Solver "cthyb" when using "crm_dyson_solver" must also measure the density matrix: "measure_density_matrix" = True'
