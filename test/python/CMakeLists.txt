@@ -15,6 +15,7 @@ set(basic_tests
     test_greens_functions_mixer
     test_delta_mixing
     test_vasp_stop
+    test_csc_reload_band_window
     )
 
   # copy input files for PCB test from documentation tutorial

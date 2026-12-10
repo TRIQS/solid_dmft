@@ -163,6 +163,26 @@ def _store_dft_eigvals(path_to_h5, iteration, projector_type):
 
         archive['dft_eigvals']['it_'+str(iteration)] = eigenvals
 
+BAND_WINDOW_DFT_INPUT = ('n_orbitals', 'proj_mat', 'hopping', 'density_required', 'charge_below')
+
+
+def _reload_band_window_input(sum_k):
+    """
+    Reads the dft_input fields that depend on which Kohn-Sham bands lie in
+    the projector energy window from sum_k.hdf_file into sum_k. The
+    converter rewrites them after every DFT step, and the number of bands
+    per k point can change between steps.
+
+    Parameters
+    ----------
+    sum_k : SumkDFT
+        updated in place
+    """
+    _, not_read = sum_k.read_input_from_hdf(subgrp=sum_k.dft_data, things_to_read=BAND_WINDOW_DFT_INPUT)
+    if not_read:
+        raise KeyError(f'{not_read} missing in {sum_k.hdf_file}/{sum_k.dft_data}')
+
+
 def _full_vasp_run(general_params, dft_params, initial_run, n_iter_dft=1, sum_k=None):
     """
     Performs a complete DFT cycle in Vasp and the correct converter. If
@@ -236,16 +256,11 @@ def _full_vasp_run(general_params, dft_params, initial_run, n_iter_dft=1, sum_k=
             break
 
         # Recalculates the density correction
-        # Reads in new projectors and hopping and updates chemical potential
+        # Reloads the band-window inputs (projectors, hopping, band counts, electron count) and updates chemical potential
         # rot_mat is not updated since it's more closely related to the local problem than DFT
         # New fermi weights are directly read in calc_density_correction
         mpi.barrier()
-        if mpi.is_master_node():
-            with HDFArchive(general_params['seedname']+'.h5', 'r') as archive:
-                sum_k.proj_mat = archive['dft_input/proj_mat']
-                sum_k.hopping = archive['dft_input/hopping']
-        sum_k.proj_mat = mpi.bcast(sum_k.proj_mat)
-        sum_k.hopping = mpi.bcast(sum_k.hopping)
+        _reload_band_window_input(sum_k)
         sum_k.calc_mu(precision=general_params['prec_mu'])
 
         # Writes out GAMMA file
