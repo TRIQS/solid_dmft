@@ -57,8 +57,12 @@ class TestCscReloadBandWindow(unittest.TestCase):
         self.assertTrue(np.isfinite(density))
 
     def test_missing_field(self):
-        with HDFArchive('inp.h5', 'a') as archive:
-            del archive['dft_input']['charge_below']
+        with HDFArchive('missing.h5', 'w') as archive:
+            archive.create_group('dft_input')
+            for key, value in self.new.items():
+                if key != 'charge_below':
+                    archive['dft_input'][key] = value
+        self.sum_k.hdf_file = 'missing.h5'
         with self.assertRaises(KeyError):
             _reload_band_window_input(self.sum_k)
 
