@@ -16,6 +16,7 @@ set(basic_tests
     test_delta_mixing
     test_vasp_stop
     test_csc_reload_band_window
+    test_verify_input_params
     )
 
   # copy input files for PCB test from documentation tutorial
