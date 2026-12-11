@@ -738,7 +738,8 @@ if they are below the general.block_threshold of the block structure finder</p>
 <div><p><strong>type</strong> = float;  <strong>default</strong>  = None</p>
 </div></blockquote>
 <p>broadening of Green’s function. Used when Green’s functions are stored on real-frequency grid,
-i.e., general.beta is None, and for the real-frequency solvers</p>
+i.e., general.beta is None, and for the real-frequency solvers. Also required for the hubbardI
+solver, which computes the real-frequency Green’s function on general.w_range with general.n_w points</p>
 </div>
 <div class="intag admonition">
 <p class="admonition-title">fixed_mu_value</p>
