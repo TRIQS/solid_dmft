@@ -7,6 +7,7 @@
 solid_dmft version 3.3.6 is a patch release that fixes the CRM Dyson solver for calculations without fully degenerate blocks, the ctseg improved-estimator self-energy for blocks with off-diagonal elements, and Broyden mixing of G0.
 
 ### fix
+* hubbardI solver: the input check now requires `general.eta`, the broadening of the real-frequency Green function that the solver always computes. Without it the run started and failed in the first impurity solve with `TypeError: [c2py] Can not call the function with the arguments ... broadening: Cannot convert <class 'NoneType'> to double`
 * CSC with VASP and `dft.n_iter > 1`: between the DFT steps the number of Kohn-Sham bands in the projector energy window, the electron count in the window (`density_required`) and the charge below it (`charge_below`) are now reloaded together with the projectors and the hopping. Only the projectors and the hopping were reloaded before: when a charge update moved bands into or out of the window, the chemical potential search failed with a broadcast error (e.g. `(n_iw,20,20)` vs `(18,18)`), and otherwise it targeted the electron count of the previous DFT step
 * Broyden mixing of G0 (`g0_mix_type = 'broyden'`) works again and mixes every block. It aborted in the second iteration with numpy >= 1.24 (`np.hstack` of a generator); blocks that are in no degenerate shell were left unmixed whenever other blocks were degenerate; and a first Broyden step at any iteration other than the second, e.g. after a restart that switches to Broyden mixing, failed with an IndexError
 * ctseg solver: the improved-estimator self-energy is now computed as the matrix product Sigma = F G^-1 within each block, and made hermitian. The element-wise division used before was wrong for blocks with off-diagonal elements; diagonal (1x1 block) calculations change only at the level of the QMC noise, see #147
@@ -14,6 +15,7 @@ solid_dmft version 3.3.6 is a patch release that fixes the CRM Dyson solver for 
 * hubbardI solver: `G_moments` is computed from the full local Hamiltonian, the impurity levels included. Only the interaction was passed before, so `G_moments[2]` lacked the impurity levels. It is only written to the archive and not used in the DMFT cycle
 
 ### test
+* new unit test `test_verify_input_params`: input checks on configs merged with `default.toml`, starting with `general.eta` for the hubbardI solver
 * new unit test `test_csc_reload_band_window`: the converter output between two DFT steps loses a band at every k point, and the reloaded SumkDFT has to match it
 * new unit test `test_greens_functions_mixer`: Broyden mixing of G0 on a model fixed-point problem, checked step by step against an independent implementation of Johnson's scheme, with and without degenerate shells and a truncated history
 * `restart_svo_hubbardI_basic` now runs after `svo_hubbardI_basic` and `maxent_svo_hubbardI_basic`. It had no test dependency, so under `ctest -j` it could run in the same directory at the same time as the run it restarts from, and fail or hang
